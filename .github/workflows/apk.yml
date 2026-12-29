@@ -1,0 +1,31 @@
+name: APK
+on:
+  push:
+    paths: [index.html, .github/workflows/apk.yml]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: danbobrov2013-prog/mini-ai-studio
+          ref: 88c497da0026d3e75ba49aeb272346d068bfba40
+          path: shell
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: |
+          cp index.html shell/index.html
+          : > shell/nova.js
+          : > shell/nova.css
+          sed -i 's|>[^<]*</string>|>MyApp</string>|' shell/android/res/values/strings.xml
+          sed -i 's|--auto-add-overlay|--auto-add-overlay --rename-manifest-package com.zenx.amyapp|' shell/android/build-apk.sh
+          bash shell/android/build-apk.sh
+          cp shell/android/build/iskra-ai.apk app.apk
+      - run: gh release create "v${{ github.run_number }}-${{ github.run_attempt }}" app.apk --title APK
+        env:
+          GH_TOKEN: ${{ github.token }}
